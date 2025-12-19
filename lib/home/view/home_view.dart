@@ -38,7 +38,7 @@ class _HomeViewState extends State<HomeView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             text(text: 'Hi', size: 24, fontWeight: FontWeight.w900),
-            text(text: 'Good Morning', size: 24, fontWeight: FontWeight.w900),
+            text(text: context.read<HomeNotifier>().getGreeting(), size: 24, fontWeight: FontWeight.w900),
           ],
         ),
         actions: [
@@ -65,13 +65,13 @@ class _HomeViewState extends State<HomeView> {
       ),
 
       body: SingleChildScrollView(
-        child: Consumer<HomeNotifier>(
-          builder: (context, notifier, child) {
-            return RefreshIndicator(
-              onRefresh: () async {
-                context.read<HomeNotifier>().loadTasks();
-              },
-              child: Column(
+        child: RefreshIndicator(
+          onRefresh: () async {
+            return context.read<HomeNotifier>().loadTasks();
+          },
+          child: Consumer<HomeNotifier>(
+            builder: (context, notifier, child) {
+              return Column(
                 children: [
                   SizedBox(
                     height: 80,
@@ -130,7 +130,11 @@ class _HomeViewState extends State<HomeView> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: buildCommonTextFormField(
-                      onChanged: (val) {},
+                      readOnly: true,
+                      onTap: () {
+                        notifier.clearSearch();
+                        context.pushNamed(AppRouter.searchTask);
+                      },
 
                       bgColor: Colors.transparent,
                       hintText: "Search Task",
@@ -142,23 +146,72 @@ class _HomeViewState extends State<HomeView> {
                     ),
                   ),
                   SizeBoxH(20),
-                  ListView.separated(
-                    padding: EdgeInsets.only(bottom: 16, left: 16, right: 16),
-                    shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
-                    itemBuilder: (context, index) {
-                      final item = notifier.tasks[index];
-                      return ZoomIn(
-                        child: TaskCard(isDarkMode: isDarkMode, name: item.name.capitalizeFirstLetter(), index: index),
-                      );
-                    },
-                    separatorBuilder: (context, index) => SizeBoxH(16),
-                    itemCount: notifier.tasks.length,
-                  ),
+                  notifier.taskStatus == 'Ongoing Task'
+                      ? ListView.separated(
+                          padding: EdgeInsets.only(bottom: 16, left: 16, right: 16),
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          itemBuilder: (context, index) {
+                            final item = notifier.ongoingTasks[index];
+                            return ZoomIn(
+                              child: TaskCard(
+                                task: item,
+                                currentStatus: item.currentStatus,
+                                isDarkMode: isDarkMode,
+                                name: item.name.capitalizeFirstLetter(),
+                                index: index,
+                                days: notifier.getDaysFromToday(item.endDate),
+                              ),
+                            );
+                          },
+                          separatorBuilder: (context, index) => SizeBoxH(16),
+                          itemCount: notifier.ongoingTasks.length,
+                        )
+                      : notifier.taskStatus == 'Pending Task'
+                      ? ListView.separated(
+                          padding: EdgeInsets.only(bottom: 16, left: 16, right: 16),
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          itemBuilder: (context, index) {
+                            final item = notifier.pendingTasks[index];
+                            return ZoomIn(
+                              child: TaskCard(
+                                task: item,
+                                currentStatus: item.currentStatus,
+                                isDarkMode: isDarkMode,
+                                name: item.name.capitalizeFirstLetter(),
+                                index: index,
+                                days: notifier.getDaysFromToday(item.endDate),
+                              ),
+                            );
+                          },
+                          separatorBuilder: (context, index) => SizeBoxH(16),
+                          itemCount: notifier.pendingTasks.length,
+                        )
+                      : ListView.separated(
+                          padding: EdgeInsets.only(bottom: 16, left: 16, right: 16),
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          itemBuilder: (context, index) {
+                            final item = notifier.completedTasks[index];
+                            return ZoomIn(
+                              child: TaskCard(
+                                task: item,
+                                currentStatus: item.currentStatus,
+                                isDarkMode: isDarkMode,
+                                name: item.name.capitalizeFirstLetter(),
+                                index: index,
+                                days: notifier.getDaysFromToday(item.endDate),
+                              ),
+                            );
+                          },
+                          separatorBuilder: (context, index) => SizeBoxH(16),
+                          itemCount: notifier.completedTasks.length,
+                        ),
                 ],
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

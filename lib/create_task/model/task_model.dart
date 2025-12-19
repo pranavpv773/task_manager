@@ -7,19 +7,19 @@ class TaskModel extends HiveObject {
   @HiveField(0)
   int? id;
   @HiveField(1)
-  final String name;
+  String name;
   @HiveField(2)
-  final List<String> status;
+  List<String> status;
   @HiveField(3)
-  final DateTime startDate;
+  DateTime startDate;
   @HiveField(4)
-  final DateTime endDate;
+  DateTime endDate;
   @HiveField(5)
-  final String priority;
+  String priority;
   @HiveField(6)
-  final String currentStatus;
+  String currentStatus;
   @HiveField(7)
-  final String description;
+  String description;
   TaskModel({
     required this.name,
     this.id,

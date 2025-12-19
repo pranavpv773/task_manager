@@ -22,7 +22,11 @@ class _CreateTaskViewState extends State<CreateTaskView> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
-        title: text(text: 'New Task', size: 18, fontWeight: FontWeight.w600),
+        title: Consumer<CreateTaskNotifier>(
+          builder: (context, notifier, child) {
+            return text(text: '${notifier.isFromEdit ? 'Edit' : 'New'} Task', size: 18, fontWeight: FontWeight.w600);
+          },
+        ),
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -152,17 +156,21 @@ class _CreateTaskViewState extends State<CreateTaskView> {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: button(
-          width: Responsive.width * 100,
-          isLoading: false,
-          height: 50,
-          onTap: () {
-            context.read<CreateTaskNotifier>().onCreatePressed(context);
+        child: Consumer<CreateTaskNotifier>(
+          builder: (context, notifier, child) {
+            return button(
+              width: Responsive.width * 100,
+              isLoading: false,
+              height: 50,
+              onTap: () {
+                context.read<CreateTaskNotifier>().onCreatePressed(context);
+              },
+              borderRadius: BorderRadius.circular(10),
+              name: notifier.isFromEdit ? "Update" : 'Create',
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            );
           },
-          borderRadius: BorderRadius.circular(10),
-          name: 'Create',
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
         ),
       ),
     );

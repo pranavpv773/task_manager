@@ -1,11 +1,16 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:task_manager/constants/colors.dart';
 import 'package:task_manager/constants/common_widget.dart';
 import 'package:task_manager/constants/extensions.dart';
 import 'package:task_manager/constants/hive_variables.dart';
 import 'package:task_manager/create_task/model/task_model.dart';
+import 'package:task_manager/home/view_model/home_notifier.dart';
 
 class CreateTaskNotifier extends ChangeNotifier {
   void clearVariables() {
@@ -101,32 +106,28 @@ class CreateTaskNotifier extends ChangeNotifier {
   }
   /* HIVE FUNCTIONALITIES */
 
-  List<TaskModel> _tasks = [];
+  final List<TaskModel> _tasks = [];
 
   List<TaskModel> get tasks => _tasks;
 
   // CREATE
-  Future<void> addTask() async {
+  Future<void> addTask(BuildContext context) async {
     var box = Hive.box<TaskModel>(HiveBox.userHiveBox);
     final newTask = TaskModel(
       description: taskDescriptionController.text,
       name: taskNameController.text,
-      startDate: DateTime.now(),
-      endDate: DateTime.now(),
+      startDate: selectedStartDate!,
+      endDate: selectedEndDate!,
       status: status,
       priority: priorityStatus,
       currentStatus: 'Pending',
     );
     await box.add(newTask);
-    notifyListeners();
-  }
+    toast(context, title: 'Task Created Successfully', backgroundColor: AppColor.green);
+    context.read<HomeNotifier>().loadTasks(isFromCreate: true);
+    clearVariables();
 
-  // DELETE
-  Future<void> deleteTask(int index) async {
-    var box = Hive.box<TaskModel>(HiveBox.userHiveBox);
-    await box.deleteAt(index);
-    _tasks = box.values.toList();
-    notifyListeners();
+    context.pop();
   }
 
   String? validateTask() {
@@ -162,7 +163,48 @@ class CreateTaskNotifier extends ChangeNotifier {
     if (error != null) {
       toast(context, title: error, backgroundColor: AppColor.red);
     } else {
-      addTask();
+      if (isFromEdit) {
+        updateTask(context);
+      } else {
+        addTask(context);
+      }
     }
+  }
+
+  /* UPDATE */
+
+  bool isFromEdit = false;
+  void setIsFromEdit(bool value) {
+    isFromEdit = value;
+    notifyListeners();
+  }
+
+  TaskModel? taskModel;
+  void setControllers(TaskModel task) {
+    taskModel = task;
+    priorityStatus = task.priority;
+    taskNameController = TextEditingController(text: task.name);
+    taskDescriptionController = TextEditingController(text: task.description);
+    taskStartDateController = TextEditingController(text: convertDate(task.startDate.toString()));
+    taskEndDateController = TextEditingController(text: convertDate(task.endDate.toString()));
+    status.addAll(task.status);
+    selectedStartDate = task.startDate;
+    selectedEndDate = task.endDate;
+    notifyListeners();
+  }
+
+  Future<void> updateTask(BuildContext context) async {
+    taskModel?.priority = priorityStatus;
+    taskModel?.description = taskDescriptionController.text;
+    taskModel?.name = taskNameController.text;
+    taskModel?.startDate = selectedStartDate!;
+    taskModel?.endDate = selectedEndDate!;
+    taskModel?.status.clear();
+    taskModel?.status.addAll(status);
+    await taskModel!.save();
+    toast(context, title: 'Task Updated Successfully', backgroundColor: AppColor.green);
+    context.read<HomeNotifier>().loadTasks(isFromCreate: true);
+    clearVariables();
+    context.pop();
   }
 }

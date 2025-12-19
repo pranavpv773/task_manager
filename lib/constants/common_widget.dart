@@ -8,7 +8,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:task_manager/constants/extensions.dart';
+import 'package:task_manager/constants/theme/view_model/theme_notifier.dart';
 
 import 'colors.dart';
 
@@ -163,57 +165,70 @@ Widget buildCommonTextFormField({
   required BuildContext context,
   bool isFromPhoneText = false,
 }) {
-  return TextFormField(
-    onChanged: onChanged,
-    onTapOutside: (event) => FocusScope.of(context).unfocus(),
-    onTap: onTap,
-    inputFormatters: inputFormatters,
-    style: GoogleFonts.urbanist(color: color, fontSize: 14),
-    expands: expands,
-    keyboardType: keyboardType,
-    obscureText: obscureText,
-    textInputAction: textInputAction,
-    enabled: enabled,
-    focusNode: focusNode,
-    decoration: InputDecoration(
-      prefixIcon: prefixIcon,
-      counterText: '',
-      contentPadding: contentPadding,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(radius),
-        borderSide: isFromPhoneText ? BorderSide.none : const BorderSide(color: Color(0x26000000)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(radius),
-        borderSide: isFromPhoneText ? BorderSide.none : const BorderSide(color: Color(0x26000000)),
-      ),
-      disabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(radius),
-        borderSide: isFromPhoneText ? BorderSide.none : const BorderSide(color: Color(0x26000000)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(radius),
-        borderSide: isFromPhoneText ? BorderSide.none : const BorderSide(color: Color(0x26000000)),
-      ),
-      floatingLabelBehavior: FloatingLabelBehavior.never,
-      suffixIcon: suffixIcon,
-      fillColor: bgColor,
-      filled: true,
-      hint: text(
-        text: hintText,
-        color: AppColor.black.withOpacity(.8),
-        size: 12,
-        fontWeight: FontWeight.w300,
-        fontFamily: GoogleFonts.inter().fontFamily,
-      ),
-      // labelText: hintText,
-    ),
-    validator: validator,
-    maxLength: maxLength,
-    controller: controller,
-    readOnly: readOnly,
-    minLines: minLine,
-    maxLines: maxLine,
+  return Consumer<ThemeNotifier>(
+    builder: (context, notifier, child) {
+      bool isDarkMode = notifier.themeMode == ThemeMode.dark;
+      return TextFormField(
+        onChanged: onChanged,
+        onTapOutside: (event) => FocusScope.of(context).unfocus(),
+        onTap: onTap,
+        inputFormatters: inputFormatters,
+        style: GoogleFonts.urbanist(color: isDarkMode ? AppColor.white : color, fontSize: 14),
+        expands: expands,
+        keyboardType: keyboardType,
+        obscureText: obscureText,
+        textInputAction: textInputAction,
+        enabled: enabled,
+        focusNode: focusNode,
+        decoration: InputDecoration(
+          prefixIcon: prefixIcon,
+          counterText: '',
+          contentPadding: contentPadding,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(radius),
+            borderSide: isFromPhoneText
+                ? BorderSide.none
+                : BorderSide(color: isDarkMode ? AppColor.black40 : Color(0x26000000)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(radius),
+            borderSide: isFromPhoneText
+                ? BorderSide.none
+                : BorderSide(color: isDarkMode ? AppColor.black40 : Color(0x26000000)),
+          ),
+          disabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(radius),
+            borderSide: isFromPhoneText
+                ? BorderSide.none
+                : BorderSide(color: isDarkMode ? AppColor.black40 : Color(0x26000000)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(radius),
+            borderSide: isFromPhoneText
+                ? BorderSide.none
+                : BorderSide(color: isDarkMode ? AppColor.black40 : Color(0x26000000)),
+          ),
+          floatingLabelBehavior: FloatingLabelBehavior.never,
+          suffixIcon: suffixIcon,
+          fillColor: bgColor,
+          filled: true,
+          hint: text(
+            text: hintText,
+            color: isDarkMode ? AppColor.white.withOpacity(.4) : AppColor.black.withOpacity(.8),
+            size: 12,
+            fontWeight: FontWeight.w300,
+            fontFamily: GoogleFonts.inter().fontFamily,
+          ),
+          // labelText: hintText,
+        ),
+        validator: validator,
+        maxLength: maxLength,
+        controller: controller,
+        readOnly: readOnly,
+        minLines: minLine,
+        maxLines: maxLine,
+      );
+    },
   );
 }
 
