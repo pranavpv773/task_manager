@@ -39,12 +39,38 @@ class MyApp extends StatelessWidget {
                 routeInformationParser: AppRouter.router.routeInformationParser,
                 routerDelegate: AppRouter.router.routerDelegate,
                 darkTheme: ThemeData(
+                  appBarTheme: AppBarTheme(
+                    backgroundColor: Colors.black,
+                    foregroundColor: Colors.white,
+                    elevation: 8.0,
+                    actionsIconTheme: IconThemeData(color: AppColor.yellow),
+                    centerTitle: true, // Center the title
+                    titleTextStyle: TextStyle(
+                      fontFamily: GoogleFonts.urbanist().fontFamily,
+                      color: Colors.white,
+                      fontSize: 20.0,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   scaffoldBackgroundColor: AppColor.black,
                   textTheme: TextTheme(bodyMedium: TextStyle(color: AppColor.textWhite)),
                   fontFamily: GoogleFonts.urbanist().fontFamily,
                 ),
 
                 theme: ThemeData(
+                  appBarTheme: AppBarTheme(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.white,
+                    elevation: 8.0,
+                    actionsIconTheme: IconThemeData(color: AppColor.black),
+                    centerTitle: true, // Center the title
+                    titleTextStyle: TextStyle(
+                      fontFamily: GoogleFonts.urbanist().fontFamily,
+                      color: Colors.black,
+                      fontSize: 20.0,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   textTheme: TextTheme(bodyMedium: TextStyle(color: AppColor.black)),
                   datePickerTheme: DatePickerThemeData(backgroundColor: AppColor.white),
                   scaffoldBackgroundColor: AppColor.white,

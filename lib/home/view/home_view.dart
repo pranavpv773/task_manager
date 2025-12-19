@@ -8,6 +8,7 @@ import 'package:task_manager/constants/extensions.dart';
 import 'package:task_manager/constants/router.dart';
 import 'package:task_manager/constants/sized_box.dart';
 import 'package:task_manager/constants/theme/view_model/theme_notifier.dart';
+import 'package:task_manager/create_task/view_model/create_task_notifier.dart';
 import 'package:task_manager/home/view/widget/task_card.dart';
 import 'package:task_manager/home/view_model/home_notifier.dart';
 
@@ -42,15 +43,16 @@ class _HomeViewState extends State<HomeView> {
           ],
         ),
         actions: [
-          IconButton(
-            onPressed: () {
-              themeNotifier.toggleTheme(!isDarkMode);
+          Consumer<ThemeNotifier>(
+            builder: (context, theme, child) {
+              bool isDarkMode = themeNotifier.themeMode == ThemeMode.dark;
+              return IconButton(
+                onPressed: () {
+                  themeNotifier.toggleTheme(!isDarkMode);
+                },
+                icon: Icon(!isDarkMode ? Icons.dark_mode : Icons.light_mode, size: 24),
+              );
             },
-            icon: Icon(
-              isDarkMode ? Icons.dark_mode : Icons.light_mode,
-              size: 24,
-              color: isDarkMode ? AppColor.yellow : AppColor.black,
-            ),
           ),
         ],
       ),
@@ -59,6 +61,8 @@ class _HomeViewState extends State<HomeView> {
         backgroundColor: AppColor.primary,
         foregroundColor: Colors.white,
         onPressed: () {
+          context.read<CreateTaskNotifier>().setIsFromEdit(false);
+          context.read<CreateTaskNotifier>().clearVariables();
           context.pushNamed(AppRouter.createTask);
         },
         child: Icon(Icons.add_rounded),

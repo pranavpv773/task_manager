@@ -4,6 +4,7 @@ import 'package:task_manager/constants/colors.dart';
 import 'package:task_manager/constants/common_widget.dart';
 import 'package:task_manager/constants/extensions.dart';
 import 'package:task_manager/constants/sized_box.dart';
+import 'package:task_manager/constants/theme/view_model/theme_notifier.dart';
 import 'package:task_manager/create_task/view/widget/priority_w_idget.dart';
 import 'package:task_manager/create_task/view_model/create_task_notifier.dart';
 
@@ -17,8 +18,11 @@ class CreateTaskView extends StatefulWidget {
 class _CreateTaskViewState extends State<CreateTaskView> {
   var sizeBoxH = SizeBoxH(20);
   var sizeBoxH2 = SizeBoxH(10);
+
   @override
   Widget build(BuildContext context) {
+    final themeNotifier = Provider.of<ThemeNotifier>(context);
+    bool isDarkMode = themeNotifier.themeMode == ThemeMode.dark;
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
@@ -124,14 +128,19 @@ class _CreateTaskViewState extends State<CreateTaskView> {
                           padding: EdgeInsets.symmetric(vertical: 10, horizontal: 16),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
-                            color: AppColor.primary.withOpacity(.1),
+                            color: isDarkMode ? AppColor.primary : AppColor.primary.withOpacity(.1),
                             border: Border.all(color: AppColor.black.withOpacity(.2)),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              text(text: status, color: AppColor.black, size: 16, fontWeight: FontWeight.w400),
+                              text(
+                                text: status,
+                                color: isDarkMode ? AppColor.white : AppColor.black,
+                                size: 16,
+                                fontWeight: FontWeight.w400,
+                              ),
                             ],
                           ),
                         ),
@@ -155,7 +164,7 @@ class _CreateTaskViewState extends State<CreateTaskView> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        padding: const EdgeInsets.all(16),
         child: Consumer<CreateTaskNotifier>(
           builder: (context, notifier, child) {
             return button(

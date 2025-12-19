@@ -19,6 +19,7 @@ class CreateTaskNotifier extends ChangeNotifier {
     taskStartDateController = TextEditingController();
     taskEndDateController = TextEditingController();
     taskStatusController = TextEditingController();
+    taskDescriptionController = TextEditingController();
     status = [];
     selectedStartDate = null;
     selectedEndDate = null;
@@ -185,6 +186,7 @@ class CreateTaskNotifier extends ChangeNotifier {
     priorityStatus = task.priority;
     taskNameController = TextEditingController(text: task.name);
     taskDescriptionController = TextEditingController(text: task.description);
+    print("${task.description} +  ${taskDescriptionController.text}  ");
     taskStartDateController = TextEditingController(text: convertDate(task.startDate.toString()));
     taskEndDateController = TextEditingController(text: convertDate(task.endDate.toString()));
     status.addAll(task.status);

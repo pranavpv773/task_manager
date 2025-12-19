@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:task_manager/constants/colors.dart';
 import 'package:task_manager/constants/common_widget.dart';
 import 'package:task_manager/constants/sized_box.dart';
+import 'package:task_manager/constants/theme/view_model/theme_notifier.dart';
 import 'package:task_manager/create_task/view_model/create_task_notifier.dart';
 
 class PriorityWIdget extends StatelessWidget {
@@ -11,6 +12,8 @@ class PriorityWIdget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeNotifier = Provider.of<ThemeNotifier>(context);
+    bool isDarkMode = themeNotifier.themeMode == ThemeMode.dark;
     return Row(
       children: [
         Consumer<CreateTaskNotifier>(
@@ -23,7 +26,11 @@ class PriorityWIdget extends StatelessWidget {
                 height: 24,
                 width: 24,
                 decoration: BoxDecoration(
-                  color: notifier.priorityStatus == priority ? AppColor.primary : AppColor.white,
+                  color: notifier.priorityStatus == priority
+                      ? AppColor.primary
+                      : isDarkMode
+                      ? AppColor.black60
+                      : AppColor.white,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: notifier.priorityStatus == priority ? AppColor.primary : AppColor.black40),
                 ),

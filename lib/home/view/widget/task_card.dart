@@ -11,6 +11,7 @@ import 'package:task_manager/constants/router.dart';
 import 'package:task_manager/constants/sized_box.dart';
 import 'package:task_manager/create_task/model/task_model.dart';
 import 'package:task_manager/create_task/view_model/create_task_notifier.dart';
+import 'package:task_manager/home/view/widget/alert_content.dart';
 import 'package:task_manager/home/view_model/home_notifier.dart';
 
 class TaskCard extends StatelessWidget {
@@ -54,6 +55,7 @@ class TaskCard extends StatelessWidget {
         builder: (context, notifier, child) {
           return GestureDetector(
             onTap: () {
+              context.read<CreateTaskNotifier>().clearVariables();
               context.read<CreateTaskNotifier>().setControllers(task);
               context.read<CreateTaskNotifier>().setIsFromEdit(true);
 
@@ -109,98 +111,15 @@ class TaskCard extends StatelessWidget {
                         barrierDismissible: false,
                         builder: (BuildContext context) {
                           return AlertDialog(
-                            backgroundColor: isDarkMode ? AppColor.black40 : AppColor.white,
-                            title: Text('Change Status', style: GoogleFonts.asul(fontWeight: FontWeight.w600)),
-                            content: Consumer<HomeNotifier>(
-                              builder: (context, notifier, child) {
-                                return Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () {
-                                        notifier.setUpdateStatus("Pending");
-                                      },
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(16),
-                                          border: Border.all(color: AppColor.red),
-                                        ),
-                                        padding: EdgeInsets.all(16),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            text(
-                                              text: 'Pending',
-                                              color: isDarkMode ? AppColor.white : Color(0xff2E3A59),
-                                              size: 18,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                            notifier.updateStatus == 'Pending'
-                                                ? Icon(Icons.check_circle_outline_outlined, color: Colors.red)
-                                                : SizedBox.shrink(),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    SizeBoxH(10),
-                                    GestureDetector(
-                                      onTap: () {
-                                        notifier.setUpdateStatus("Ongoing");
-                                      },
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(16),
-                                          border: Border.all(color: Colors.orange),
-                                        ),
-                                        padding: EdgeInsets.all(16),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            text(
-                                              text: 'Ongoing',
-                                              color: isDarkMode ? AppColor.white : Color(0xff2E3A59),
-                                              size: 18,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                            // 'Ongoing Task', 'Pending Task', 'Completed Task'
-                                            notifier.updateStatus == 'Ongoing'
-                                                ? Icon(Icons.check_circle_outline_outlined, color: Colors.orange)
-                                                : SizedBox.shrink(),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    SizeBoxH(10),
-                                    GestureDetector(
-                                      onTap: () {
-                                        notifier.setUpdateStatus("Completed");
-                                      },
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(16),
-                                          border: Border.all(color: AppColor.green),
-                                        ),
-                                        padding: EdgeInsets.all(16),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            text(
-                                              text: 'Completed',
-                                              color: isDarkMode ? AppColor.white : Color(0xff2E3A59),
-                                              size: 18,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                            notifier.updateStatus == 'Completed'
-                                                ? Icon(Icons.check_circle_outline_outlined, color: AppColor.green)
-                                                : SizedBox.shrink(),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
+                            backgroundColor: isDarkMode ? const Color.fromARGB(255, 37, 34, 34) : AppColor.white,
+                            title: Text(
+                              'Change Status',
+                              style: GoogleFonts.asul(
+                                fontWeight: FontWeight.w600,
+                                color: isDarkMode ? AppColor.white : AppColor.black,
+                              ),
                             ),
+                            content: AlertContent(isDarkMode: isDarkMode),
                             actions: <Widget>[
                               TextButton(
                                 child: Text('Update', style: GoogleFonts.asul()),

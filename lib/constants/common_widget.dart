@@ -165,9 +165,10 @@ Widget buildCommonTextFormField({
   required BuildContext context,
   bool isFromPhoneText = false,
 }) {
+  final themeNotifier = Provider.of<ThemeNotifier>(context);
+  bool isDarkMode = themeNotifier.themeMode == ThemeMode.dark;
   return Consumer<ThemeNotifier>(
     builder: (context, notifier, child) {
-      bool isDarkMode = notifier.themeMode == ThemeMode.dark;
       return TextFormField(
         onChanged: onChanged,
         onTapOutside: (event) => FocusScope.of(context).unfocus(),
